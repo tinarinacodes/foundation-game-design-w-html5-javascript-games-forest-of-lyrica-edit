@@ -1,20 +1,22 @@
 <!doctype html>
 <title>The Forest of Lyrica - Finished</title>
-<link rel="stylesheet" href="lyrica.css">
+<link rel="stylesheet" href="style.css">
 
 <div id="stage">
+  <div id="space">
   <h1>The Forest of Lyrica</h1>
   <img src="" width="300" height="267">
   <p id="output"></p>
+  <p id="instructions"></p>
   <input id="input" type="text"> 
-  <button>enter</button>
+  <button>Enter</button>
+  </div>
 </div>
 
 <script>
 
 //Create the map
-var map = [];
-
+let map = [];
 map[0] = "An old stone keep.";
 map[1] = "A deep well.";
 map[2] = "A sunny glade.";
@@ -26,11 +28,10 @@ map[7] = "A lonely wooden bench.";
 map[8] = "An isolated cottage. Faint music comes from inside.";
 
 //Set the player's start location
-var mapLocation = 4;
+let mapLocation = 4;
 
 //Set the images
-var images = [];
-
+let images = [];
 images[0] = "keep.png";
 images[1] = "well.png";
 images[2] = "glade.png";
@@ -42,8 +43,7 @@ images[7] = "bench.png";
 images[8] = "cottage.png";
 
 //Set the blocked path messages
-var blockedPathMessages = [];
-
+let blockedPathMessages = [];
 blockedPathMessages[0] = "It's too dangerous to move that way.";
 blockedPathMessages[1] = "A mysterious force holds you back.";
 blockedPathMessages[2] = "A tangle of thorns blocks your way.";
@@ -55,8 +55,7 @@ blockedPathMessages[7] = "The trees are too thick to pass.";
 blockedPathMessages[8] = "You're too scared to go that way.";
 
 //Set the blocked path messages
-var helpMessages = [];
-
+let helpMessages = [];
 helpMessages[0] = "";
 helpMessages[1] = "I wonder if you could 'use' something to find out how deep the well is?";
 helpMessages[2] = "";
@@ -68,42 +67,44 @@ helpMessages[7] = "";
 helpMessages[8] = "This seems like a nice place for music.";
 
 //Create the objects and set their locations
-var items = ["stone"];
-var itemLocations = [6];
+let items = ["stone"];
+let itemLocations = [6];
 
 //An array to store what the player is carrying
-var backpack = [];
+let backpack = [];
 
 //Initialize the player's input
-var playersInput = "";
+let playersInput = "";
 
 //Initialize the gameMessage
-var gameMessage = "<br>Welcome to Lyrica! "
+let gameMessage = "<br>Welcome to Lyrica! <br>"
 gameMessage += "Try any of these words: " 
 gameMessage += "north, east, south, west, take, drop, ";
 gameMessage += "use, stone, flute, sword, help.";
 
+let instructions = document.querySelector("#instructions")
+
 //Create an array of actions the game understands
 //and a variable to store the current action
-var actionsIKnow 
+let actionsIKnow 
   = ["north","east", "south", "west", 
      "help", "take", "use", "drop"];
-var action = "";
+let action = "";
 
 //An array of items the game understands
 //and a variable to store the current item
-var itemsIKnow = ["flute", "stone", "sword"];
-var item = "";
+let itemsIKnow = ["flute", "stone", "sword"];
+let item = "stone";
 
 //The img element
-var image = document.querySelector("img");
+let image = document.querySelector("img");
 
 //The input and output fields
-var output = document.querySelector("#output");
-var input = document.querySelector("#input");
+let output = document.querySelector("#output");
+let input = document.querySelector("#input");
 
 //The button
-var button = document.querySelector("button");
+let button = document.querySelector("button");
 button.style.cursor = "pointer";
 button.addEventListener("click", clickHandler, false);
 button.addEventListener("mousedown", mousedownHandler, false);
@@ -111,6 +112,8 @@ button.addEventListener("mouseout", mouseoutHandler, false);
 
 //Listen for enter key presses
 window.addEventListener("keydown", keydownHandler, false);
+
+let buttonPressed = false;
 
 //Dispay the player's location
 render();
@@ -158,6 +161,7 @@ function keydownHandler(event)
 
 function playGame()
 {
+  buttonPressed = true;
   //Get the player's input and convert it to lowercase
   playersInput = input.value;
   playersInput = playersInput.toLowerCase();
@@ -268,13 +272,16 @@ function playGame()
 function takeItem()
 {
   //Find the index number of the item in the items array
-  var itemIndexNumber = items.indexOf(item);
+  let itemIndexNumber = items.indexOf(item);
   
+  console.log(items[0])
+  console.log(itemIndexNumber)
   //Does the item exist in the game world
   //and is it at the player's current location?
   if(itemIndexNumber !== -1 
   && itemLocations[itemIndexNumber] === mapLocation)
   {
+
     gameMessage = "You take the " + item + ".";
     
     //Add the item to the player's backpack 
@@ -302,7 +309,7 @@ function dropItem()
   if(backpack.length !== 0)
   {
     //Find the item's array index number in the backpack
-    var backpackIndexNumber = backpack.indexOf(item);
+    let backpackIndexNumber = backpack.indexOf(item);
 	  
 	  //The item is in the backpack if backpackIndex number isn't -1
     if(backpackIndexNumber !== -1)
@@ -337,7 +344,7 @@ function useItem()
   //1. Find out if the item is in the backpack
   
   //Find the item's array index number in the backpack
-  var backpackIndexNumber = backpack.indexOf(item);
+  let backpackIndexNumber = backpack.indexOf(item);
        
   //If the index number is -1, then it isn't in the backpack.
   //Tell the player that he or she isn't carrying it.
@@ -367,6 +374,7 @@ function useItem()
           gameMessage += "and hands you a sword!";
           
           //Add the sword to the world
+          item = "sword"
           items.push("sword");
           itemLocations.push(mapLocation);
           
@@ -390,6 +398,10 @@ function useItem()
           
           //Reset the location's help message
           helpMessages[mapLocation] = "";  
+          input.disabled = true;
+          button.innerText = "Replay";
+          button.removeEventListener("click", clickHandler);
+          button.addEventListener("click", playAgain);
         }
         else
         {
@@ -408,9 +420,12 @@ function useItem()
           backpack.splice(backpackIndexNumber, 1);
           
           //Add the flute to the world
+          item = "flute";
 	        items.push("flute");
 	        itemLocations.push(mapLocation);
 	        
+          console.log(items[0]);
+          console.log(itemLocations[0])
 	        //Reset the location's help message
           helpMessages[mapLocation] = "";
 	      }
@@ -428,16 +443,31 @@ function render()
 {
   //Render the location
   output.innerHTML = map[mapLocation];
-  image.src = "../images/" + images[mapLocation];
-  
+  image.src = "C:/Users/petix/OneDrive/Desktop/Forest_of_Lyrica/images/" + images[mapLocation];
+
+    if(buttonPressed){
+          let gameMessage2 =  "Try any of these words: "; 
+          gameMessage2 += "north, east, south, west, take, drop, ";
+          gameMessage2 += "use, stone, flute, sword, help.";
+      
+          instructions.innerHTML = "<em>" + gameMessage2 + "</em>";
+
+          output.innerHTML = map[mapLocation] + "<br><em>" + gameMessage + "</em>";
+    }
+  else{
+      //Display the game message
+      output.innerHTML += "<br><em>" + gameMessage + "</em>";
+  }
+
   //Display an item if there's one in this location
   //1. Loop through all the game items
-  for(var i = 0; i < items.length; i++)
+  for(let i = 0; i < items.length; i++)
   {
    //Find out if there's an item at this location
    if(mapLocation === itemLocations[i])
    {
      //Display it
+     console.log("I'm here")
      output.innerHTML 
       += "<br>You see a <strong>" 
       + items[i]
@@ -451,11 +481,14 @@ function render()
     output.innerHTML += "<br>You are carrying: " + backpack.join(", ");  
   }
   
-  //Display the game message
-  output.innerHTML += "<br><em>" + gameMessage + "</em>";
+
   
   //Clear the input field
   input.value = "";
+}
+
+function playAgain(){
+  window.location.reload();
 }
 
 </script>
